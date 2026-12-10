@@ -536,10 +536,10 @@ static void pushbuff (lua_State *L, void *ud) {
       luaD_throw(L, LUA_ERRMEM);
       break;
     case 2:  /* length overflow: Add "..." at the end of result */
-      if (buff->buffsize - buff->blen < 3)
-        strcpy(buff->b + buff->blen - 3, "...");  /* 'blen' must be > 3 */
+      if (buff->buffsize - buff->blen < 3)  /* no room for the "..."? */
+        memcpy(buff->b + buff->blen - 3, "...", 3);  /* overwrite the end */
       else {  /* there is enough space left for the "..." */
-        strcpy(buff->b + buff->blen, "...");
+        memcpy(buff->b + buff->blen, "...", 3);
         buff->blen += 3;
       }
       /* FALLTHROUGH */

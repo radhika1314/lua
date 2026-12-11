@@ -525,6 +525,13 @@ else
 
   str = string.rep("%%", 3 * blen) .. "%p" .. string.rep("%%", 2 * blen)
   testpfs("P", str, {})
+
+  -- a '%' ending the format string is invalid, but it must not make
+  -- 'luaO_pushvfstring' read past the end of that string
+  assert(callpfs("I", "%", 0) == "%")
+  assert(callpfs("I", "abc%", 0) == "abc%")
+  assert(callpfs("I", string.rep("a", blen) .. "%", 0) ==
+         string.rep("a", blen) .. "%")
 end
 
 if T == nil then

@@ -620,6 +620,10 @@ const char *luaO_pushvfstring (lua_State *L, const char *fmt, va_list argp) {
   initbuff(L, &buff);
   while ((e = strchr(fmt, '%')) != NULL) {
     addstr2buff(&buff, fmt, ct_diff2sz(e - fmt));  /* add 'fmt' up to '%' */
+    if (*(e + 1) == '\0') {  /* '%' is the last character in 'fmt'? */
+      fmt = e;  /* keep it in the result, like an unknown specifier */
+      break;
+    }
     switch (*(e + 1)) {  /* conversion specifier */
       case 's': {  /* zero-terminated string */
         const char *s = va_arg(argp, char *);
